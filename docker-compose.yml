@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: arenabooker_db
+    environment:
+      POSTGRES_DB: arenabooker
+      POSTGRES_USER: arenabooker
+      POSTGRES_PASSWORD: arenabooker
+    ports:
+      - "5432:5432"
+    volumes:
+      - arenabooker_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arenabooker -d arenabooker"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    container_name: arenabooker_api
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/arenabooker
+      SPRING_DATASOURCE_USERNAME: arenabooker
+      SPRING_DATASOURCE_PASSWORD: arenabooker
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_FLYWAY_ENABLED: "true"
+
+volumes:
+  arenabooker_pg:

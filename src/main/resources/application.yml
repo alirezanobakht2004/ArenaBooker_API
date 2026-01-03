@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: arenabooker_api
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+        ddl-auto: validate
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
